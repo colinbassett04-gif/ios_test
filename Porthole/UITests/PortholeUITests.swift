@@ -80,9 +80,11 @@ final class PortholeUITests: XCTestCase {
     func test6CornerOpensPicker() {
         openTestSite()
         // Three taps elsewhere do nothing
-        at(200, 600).tap(withNumberOfTaps: 3, numberOfTouches: 1)
+        text("Front page").tap(withNumberOfTaps: 3, numberOfTouches: 1)
         XCTAssertFalse(app.textFields["address"].waitForExistence(timeout: 3))
-        at(40, 100).tap(withNumberOfTaps: 3, numberOfTouches: 1)
+        text("Menu").tap(withNumberOfTaps: 2, numberOfTouches: 1)
+        XCTAssertFalse(app.textFields["address"].waitForExistence(timeout: 3))
+        text("Menu").tap(withNumberOfTaps: 3, numberOfTouches: 1)
         XCTAssertTrue(app.textFields["address"].waitForExistence(timeout: 10))
         sleep(1)
         shot("4-picker")
@@ -91,14 +93,10 @@ final class PortholeUITests: XCTestCase {
     }
 
     func test7BadSiteOffersAWayOut() {
-        launch(["-site", "http://localhost:9/"])
+        launch(["-site", "http://localhost:8001/"])
         XCTAssertTrue(app.buttons["Change site"].waitForExistence(timeout: 40))
         shot("5-error")
         app.buttons["Change site"].tap()
         XCTAssertTrue(app.textFields["address"].waitForExistence(timeout: 10))
     }
-}
-
-private extension XCUICoordinate {
-    func tap(withNumberOfTaps n: Int, numberOfTouches: Int) { for _ in 0..<n { tap() } }
 }

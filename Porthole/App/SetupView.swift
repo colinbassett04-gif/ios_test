@@ -85,6 +85,7 @@ struct SetupView: View {
     private func open() {
         guard let url = SiteRules.normalize(address) else {
             badAddress = true
+            DispatchQueue.main.async { typing = true }
             return
         }
         onOpen(url, blockOutside)

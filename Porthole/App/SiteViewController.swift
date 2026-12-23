@@ -13,6 +13,9 @@ final class SiteViewController: UIViewController {
     private let toast = UILabel()
     private var errorView: UIView?
     private var failedURL: URL?
+    private var cornerTaps = 0
+    private var lastCornerTap: CFTimeInterval = 0
+    private var toastTimer: Timer?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -44,9 +47,9 @@ final class SiteViewController: UIViewController {
         toast.alpha = 0
         view.addSubview(toast)
 
-        // Three taps in the top-left corner bring the site picker back.
+        // Three taps in the top-left corner bring the site picker back. Taps are counted
+        // by hand because the system's own triple tap demands a very quick rhythm.
         let corner = UITapGestureRecognizer(target: self, action: #selector(cornerTapped))
-        corner.numberOfTapsRequired = 3
         corner.cancelsTouchesInView = false
         corner.delegate = self
         view.addGestureRecognizer(corner)
@@ -136,6 +139,11 @@ final class SiteViewController: UIViewController {
     // MARK: Site picker
 
     @objc private func cornerTapped() {
+        let now = CACurrentMediaTime()
+        cornerTaps = now - lastCornerTap < 0.8 ? cornerTaps + 1 : 1
+        lastCornerTap = now
+        guard cornerTaps == 3 else { return }
+        cornerTaps = 0
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         openSetup()
     }
@@ -175,7 +183,13 @@ final class SiteViewController: UIViewController {
         view.bringSubviewToFront(toast)
         toast.layer.removeAllAnimations()
         toast.alpha = 1
-        UIView.animate(withDuration: 0.4, delay: 1.8) { self.toast.alpha = 0 }
+        UIAccessibility.post(notification: .announcement, argument: text)
+        toastTimer?.invalidate()
+        toastTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                UIView.animate(withDuration: 0.4) { self?.toast.alpha = 0 }
+            }
+        }
     }
 
     private func showError(_ error: NSError) {
