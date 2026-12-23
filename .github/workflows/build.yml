@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel   # Apple silicon runners were at capacity
     timeout-minutes: 40
     env:
       GH_TOKEN: ${{ github.token }}
