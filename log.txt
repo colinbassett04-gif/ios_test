@@ -1,0 +1,96 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Xcode 16.4
+Build version 16F6
+ok    i: four turns return to start
+ok    o: four turns return to start
+ok    t: four turns return to start
+ok    s: four turns return to start
+ok    z: four turns return to start
+ok    j: four turns return to start
+ok    l: four turns return to start
+ok    1 row(s) start clearing
+ok    1 row(s) counted
+ok    1 row(s) score = 130
+ok    play resumes after 1
+ok    1 row(s): 3 blocks left
+ok    2 row(s) start clearing
+ok    2 row(s) counted
+ok    2 row(s) score = 330
+ok    play resumes after 2
+ok    2 row(s): 2 blocks left
+ok    3 row(s) start clearing
+ok    3 row(s) counted
+ok    3 row(s) score = 530
+ok    play resumes after 3
+ok    3 row(s): 1 blocks left
+ok    4 row(s) start clearing
+ok    4 row(s) counted
+ok    4 row(s) score = 830
+ok    play resumes after 4
+ok    4 row(s): 0 blocks left
+ok    bar turns against the wall
+ok    wall blocks a move
+ok    open space allows a move
+ok    300 random games all finish (longest 410 steps)
+ALL PASSED
+IPHONE BUILD OK
+{
+  "BuildMachineOSBuild" => "24H241"
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "Rowburst"
+  "CFBundleExecutable" => "Rowburst"
+  "CFBundleIcons" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIcons~ipad" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+        1 => "AppIcon76x76"
+      ]
+    }
+  }
+  "CFBundleIdentifier" => "io.github.colinbassett04gif.rowburst"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "Rowburst"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneOS"
+  ]
+  "CFBundleVersion" => "3"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "22F76"
+  "DTPlatformName" => "iphoneos"
+  "DTPlatformVersion" => "18.5"
+  "DTSDKBuild" => "22F76"
+  "DTSDKName" => "iphoneos18.5"
+  "DTXcode" => "1640"
+  "DTXcodeBuild" => "16F6"
+  "LSRequiresIPhoneOS" => 1
+  "MinimumOSVersion" => "16.0"
+  "UIDeviceFamily" => [
+    0 => 1
+  ]
+  "UILaunchScreen" => {
+    "UILaunchScreen" => {
+    }
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UIStatusBarStyle" => "UIStatusBarStyleLightContent"
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+  ]
+  "UIUserInterfaceStyle" => "Dark"
+}
+Non-fat file: Payload/Rowburst.app/Rowburst is architecture: arm64
+    iPhone 16 Pro (F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18) (Shutdown) 
