@@ -47,30 +47,6 @@ jobs:
           gh release create "build-${{ github.run_number }}" Rowburst.ipa \
             --title "Rowburst build ${{ github.run_number }}" \
             --notes "Unsigned IPA. Download it and add it to SideStore." --target "${{ github.sha }}"
-      - name: Film the game in the simulator
-        continue-on-error: true
-        timeout-minutes: 15
-        run: |
-          set -x
-          xcodebuild -project Rowburst.xcodeproj -scheme Rowburst -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build-sim CODE_SIGNING_ALLOWED=NO build > out/sim-build.txt 2>&1 \
-            || { grep error: out/sim-build.txt | sort -u >> out/log.txt; exit 1; }
-          ID=$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl list devices available | grep "$ID" >> out/log.txt
-          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID"
-          sleep 15
-          xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Rowburst.app
-          xcrun simctl launch "$ID" io.github.colinbassett04gif.rowburst
-          sleep 12
-          xcrun simctl io "$ID" screenshot out/title.png
-          xcrun simctl terminate "$ID" io.github.colinbassett04gif.rowburst
-          xcrun simctl io "$ID" recordVideo --codec h264 --force out/demo.mp4 &
-          REC=$!
-          sleep 3
-          xcrun simctl launch "$ID" io.github.colinbassett04gif.rowburst -demo
-          sleep 16
-          kill -INT $REC; wait $REC || true
       - name: Save the log and preview
         if: always()
         run: |

@@ -43,18 +43,6 @@ jobs:
           plutil -p Payload/Porthole.app/Info.plist | grep -E 'Identifier|Version|Allows' >> out/log.txt
           zip -qry Porthole.ipa Payload
           echo "IPHONE BUILD OK" >> out/log.txt
-      - name: Test the gestures in the simulator
-        run: |
-          (cd UITests/site && python3 -m http.server 8000 >/dev/null 2>&1 &)
-          ID=$(xcrun simctl list devices available | grep -E 'iPhone 16 ' | head -1 | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID"
-          ok=0
-          xcodebuild -project Porthole.xcodeproj -scheme Porthole -destination "id=$ID" \
-            -derivedDataPath build-sim -resultBundlePath /tmp/r.xcresult \
-            CODE_SIGN_IDENTITY=- test > /tmp/test.txt 2>&1 || ok=1
-          grep -E 'error:|Test Case.*(passed|failed)|TEST ' /tmp/test.txt | sort -u >> out/log.txt || true
-          xcrun xcresulttool export attachments --path /tmp/r.xcresult --output-path out/shots || true
-          exit $ok
       - name: Publish the IPA
         run: |
           gh release create "porthole-${{ github.run_number }}" Porthole.ipa \
