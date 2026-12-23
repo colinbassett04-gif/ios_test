@@ -1,7 +1,8 @@
-name: Build IPA
+name: Build Rowburst
 on:
   push:
     branches: [main]
+    paths: ["App/**", "Tests/**", "project.yml"]
   workflow_dispatch:
 permissions:
   contents: write

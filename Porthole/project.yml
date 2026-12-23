@@ -1,0 +1,61 @@
+name: Porthole
+options:
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  Porthole:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.colinbassett04gif.porthole
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Porthole
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: Lets Porthole open a site hosted on your own network.
+        NSCameraUsageDescription: Lets the site use the camera when you allow it.
+        NSMicrophoneUsageDescription: Lets the site use the microphone when you allow it.
+        NSLocationWhenInUseUsageDescription: Lets the site see your location when you allow it.
+        NSPhotoLibraryAddUsageDescription: Lets you save pictures from the site.
+  PortholeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+        excludes: [site]
+    dependencies:
+      - target: Porthole
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.colinbassett04gif.porthole.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Porthole:
+    build:
+      targets:
+        Porthole: all
+        PortholeUITests: [test]
+    test:
+      targets: [PortholeUITests]

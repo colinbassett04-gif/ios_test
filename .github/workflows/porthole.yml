@@ -1,0 +1,72 @@
+name: Build Porthole
+on:
+  push:
+    branches: [main]
+    paths: ["Porthole/**", ".github/workflows/porthole.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: porthole
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: Porthole
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the address rules
+        run: |
+          set -o pipefail
+          mkdir -p out
+          swiftc App/SiteRules.swift Tests/main.swift -o /tmp/tests 2>&1 | tee out/log.txt
+          /tmp/tests 2>&1 | tee -a out/log.txt
+      - name: Create the Xcode project
+        run: |
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Build for iPhone
+        run: |
+          xcodebuild -project Porthole.xcodeproj -scheme Porthole -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > /tmp/build.txt 2>&1 \
+            || { grep -E 'error' /tmp/build.txt | sort -u | head -40 >> out/log.txt; exit 1; }
+          grep 'warning:' /tmp/build.txt | sort -u | head -20 >> out/log.txt || true
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Porthole.app Payload/
+          plutil -p Payload/Porthole.app/Info.plist | grep -E 'Identifier|Version|Allows' >> out/log.txt
+          zip -qry Porthole.ipa Payload
+          echo "IPHONE BUILD OK" >> out/log.txt
+      - name: Test the gestures in the simulator
+        run: |
+          (cd UITests/site && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          ID=$(xcrun simctl list devices available | grep -E 'iPhone 16 ' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID"
+          ok=0
+          xcodebuild -project Porthole.xcodeproj -scheme Porthole -destination "id=$ID" \
+            -derivedDataPath build-sim -resultBundlePath /tmp/r.xcresult \
+            CODE_SIGN_IDENTITY=- test > /tmp/test.txt 2>&1 || ok=1
+          grep -E 'error:|Test Case.*(passed|failed)|TEST ' /tmp/test.txt | sort -u >> out/log.txt || true
+          xcrun xcresulttool export attachments --path /tmp/r.xcresult --output-path out/shots || true
+          exit $ok
+      - name: Publish the IPA
+        run: |
+          gh release create "porthole-${{ github.run_number }}" Porthole.ipa \
+            --title "Porthole build ${{ github.run_number }}" \
+            --notes "Unsigned IPA. Download it and add it to SideStore or LiveContainer." --target "${{ github.sha }}"
+      - name: Save the log and screenshots
+        if: always()
+        run: |
+          cd out
+          git init -q -b ci-output-porthole
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -qm "Porthole build ${{ github.run_number }}: ${{ job.status }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" ci-output-porthole
