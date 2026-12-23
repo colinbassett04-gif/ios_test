@@ -1,0 +1,31 @@
+ok    bare domain uses https
+ok    spaces trimmed, path kept
+ok    typed scheme kept
+ok    home network address uses http
+ok    .local uses http
+ok    localhost
+ok    public IP uses https
+ok    empty rejected
+ok    single word rejected
+ok    spaces rejected
+ok    ftp rejected
+ok    file rejected
+ok    www is the same site
+ok    co.uk subdomains match
+ok    different co.uk sites differ
+ok    shared hosting differs
+ok    lookalike differs
+ok    embedded name differs
+ok    different IPs differ
+ok    same IP, other port
+ALL PASSED
+2026-12-23 19:22:22.809 appintentsmetadataprocessor[13536:35891] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+  "CFBundleIdentifier" => "io.github.colinbassett04gif.porthole"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleVersion" => "3"
+  "DTPlatformVersion" => "18.5"
+  "MinimumOSVersion" => "16.0"
+    "NSAllowsArbitraryLoadsInWebContent" => 1
+    "NSAllowsLocalNetworking" => 1
+IPHONE BUILD OK
