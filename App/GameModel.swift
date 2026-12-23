@@ -96,11 +96,16 @@ final class GameModel: ObservableObject {
             start()
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             while true {
-                var g: [[Kind?]] = (0..<4).map { r in
-                    (0..<10).map { c in c == 9 ? nil : Kind.allCases[(c / 2 + r * 3) % 7] }
+                var g: [[Kind?]] = []
+                for r in 0..<4 {
+                    var row: [Kind?] = []
+                    for c in 0..<9 { row.append(Kind.allCases[(c / 2 + r * 3) % 7]) }
+                    row.append(nil)
+                    g.append(row)
                 }
-                g.append((0..<10).map { [0, 1, 2, 5, 6].contains($0) ? Kind.j : nil })
-                g.append((0..<10).map { [1, 2].contains($0) ? Kind.s : nil })
+                var above: [Kind?] = Array(repeating: nil, count: 10)
+                for c in [0, 1, 2, 5, 6] { above[c] = .j }
+                g.append(above)
                 engine.debugSet(grid: g, piece: Piece(kind: .i, rotation: 1, x: 7, y: 14))
                 try? await Task.sleep(nanoseconds: 700_000_000)
                 drop()
