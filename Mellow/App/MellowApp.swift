@@ -80,14 +80,17 @@ struct GameView: View {
     private var scores: some View {
         HStack(alignment: .lastTextBaseline) {
             VStack(alignment: .leading, spacing: 0) {
-                caption("Score")
-                number(model.score, size: 46, color: Theme.ink)
-                    .accessibilityIdentifier("score")
-                    .overlay(alignment: .topTrailing) {
+                HStack(spacing: 8) {
+                    caption("Score")
+                    // Takes no room itself, so the points can drift freely beside the caption.
+                    Color.clear.frame(width: 1, height: 1).overlay(alignment: .leading) {
                         if let gain = model.gain {
                             FloatingGain(amount: gain.amount).id(gain.id)
                         }
                     }
+                }
+                number(model.score, size: 46, color: Theme.ink)
+                    .accessibilityIdentifier("score")
             }
             Spacer(minLength: 24)
             VStack(alignment: .trailing, spacing: 0) {
@@ -111,6 +114,7 @@ struct GameView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .contentTransition(.numericText())
+            .frame(height: size * 1.2)      // a long score shrinks to fit without moving the board
     }
 
     // MARK: Buttons
@@ -132,12 +136,12 @@ struct GameView: View {
     @ViewBuilder private var milestone: some View {
         if let value = model.milestone {
             Text("\(value.formatted(.number.grouping(.never)))! Keep going")
-                .font(.system(size: 19, weight: .bold, design: .rounded))
+                .font(.system(size: 17, weight: .bold, design: .rounded))
                 .foregroundColor(Color(Theme.paper))
-                .padding(.horizontal, 22)
-                .padding(.vertical, 12)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 9)
                 .background(Color(Theme.ink), in: Capsule())
-                .offset(y: -22)
+                .offset(y: -33)
                 .transition(.scale(scale: 0.6).combined(with: .opacity))
                 .allowsHitTesting(false)
         }
@@ -153,9 +157,13 @@ struct GameView: View {
                 .foregroundColor(Color(Theme.ink))
                 .multilineTextAlignment(.center)
         }
-        .padding(24)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 22)
+        .frame(width: side * 0.86)
+        .background(Color(Theme.paper), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .shadow(color: Color(Theme.ink).opacity(0.18), radius: 18, y: 8)
         .frame(width: side, height: side)
-        .background(Color(Theme.background).opacity(0.86),
+        .background(Color(Theme.background).opacity(0.5),
                     in: RoundedRectangle(cornerRadius: side * 0.075, style: .continuous))
         .transition(.opacity)
     }
@@ -171,8 +179,7 @@ private struct FloatingGain: View {
             .font(.system(size: 20, weight: .bold, design: .rounded))
             .foregroundColor(Color(Theme.quietInk))
             .fixedSize()
-            .alignmentGuide(.trailing) { $0[.leading] - 8 }
-            .offset(y: gone ? -22 : 8)
+            .offset(y: gone ? -20 : 2)
             .opacity(gone ? 0 : 1)
             .onAppear { withAnimation(.easeOut(duration: 0.8)) { gone = true } }
             .accessibilityHidden(true)

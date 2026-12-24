@@ -87,7 +87,10 @@ final class GameModel: ObservableObject {
         board.play(undo)
         soft.impactOccurred(intensity: 0.8)
         gain = nil
-        withAnimation(.easeOut(duration: 0.2)) { isOver = false }
+        withAnimation(.easeOut(duration: 0.2)) {
+            isOver = false
+            milestone = nil
+        }
         sync()
     }
 

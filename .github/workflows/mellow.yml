@@ -79,7 +79,7 @@ jobs:
           shot warmup -fresh; sleep 10
           shot 1-new -fresh
           shot 2-middle -board 1,3,2,0,4,5,1,0,7,6,3,2,9,8,5,1 -score 6284
-          shot 3-every-tile -board 1,2,3,4,8,7,6,5,9,10,11,12,16,15,14,13 -score 1204932
+          shot 3-every-tile -board 1,2,3,4,8,7,6,5,9,10,11,12,16,15,14,14 -score 1204932
           shot 4-over -board 1,2,1,17,2,1,2,1,1,2,1,2,2,1,2,1 -score 2310
           xcrun simctl launch --terminate-running-process "$SIM" $APP \
             -board 1,1,2,0,0,3,0,3,5,6,7,7,10,9,8,8 -score 18240 \

@@ -219,7 +219,7 @@ final class BoardView: UIView {
             dot.layer.cornerRadius = size / 2
             dot.backgroundColor = reach > 1 ? Theme.tile(3 + i % 12).deepened(0.3) : Theme.tile(merge.power).deepened(0.3)
             let angle = (CGFloat(i) + .random(in: -0.35...0.35)) / CGFloat(count) * 2 * .pi
-            let start = side * 0.4, end = side * .random(in: 0.75...1.05) * reach
+            let start = side * .random(in: 0.55...0.68), end = side * .random(in: 0.85...1.15) * reach
             dot.center = CGPoint(x: origin.x + cos(angle) * start, y: origin.y + sin(angle) * start)
             sparks.addSubview(dot)
             UIView.animate(withDuration: .random(in: 0.4...0.6) * Double(1 + (reach - 1) * 0.4), delay: 0,
