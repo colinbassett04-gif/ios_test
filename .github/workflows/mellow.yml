@@ -41,21 +41,20 @@ jobs:
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/Mellow.app Payload/
           zip -qry Mellow.ipa Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ipa
-          path: Mellow/Mellow.ipa
       - name: Publish the IPA
-        if: github.ref == 'refs/heads/main'
         run: |
-          gh release create "mellow-${{ github.run_number }}" Mellow.ipa \
-            --title "Mellow build ${{ github.run_number }}" \
-            --notes "Unsigned IPA. Download it and add it to SideStore or LiveContainer." --target "${{ github.sha }}"
+          TAG="mellow-${{ github.run_number }}"
+          gh release create "$TAG" --title "Mellow build ${{ github.run_number }}" \
+            --notes "Unsigned IPA. Download it and add it to SideStore or LiveContainer." \
+            --target "${{ github.sha }}" ${{ github.ref != 'refs/heads/main' && '--prerelease' || '' }} || true
+          gh release upload "$TAG" Mellow.ipa
 
   # Plays the game in a simulator. Runs beside the build, so it never holds up an IPA.
   preview:
     runs-on: macos-15
     timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - name: Build for the simulator
@@ -93,8 +92,12 @@ jobs:
             -parallel-testing-enabled NO test-without-building > out/uitests.txt 2>&1 \
             || { grep -E 'error:' out/uitests.txt | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
           grep -E "Test Case.*passed" out/uitests.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: preview
-          path: Mellow/out
+      - name: Attach the pictures to a branch build
+        if: always() && github.ref != 'refs/heads/main'
+        run: |
+          TAG="mellow-${{ github.run_number }}"
+          gh release create "$TAG" --title "Mellow build ${{ github.run_number }}" --prerelease \
+            --notes "Unsigned IPA. Download it and add it to SideStore or LiveContainer." \
+            --target "${{ github.sha }}" || true
+          zip -qrj preview.zip out
+          gh release upload "$TAG" preview.zip
