@@ -1,0 +1,48 @@
+name: Mellow
+options:
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Mellow:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.colinbassett04gif.mellow
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Mellow 2048
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: Background
+        UIUserInterfaceStyle: Light
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CADisableMinimumFrameDurationOnPhone: true   # allows 120 Hz on Pro iPhones
+  MellowUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Mellow
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.colinbassett04gif.mellow.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Mellow:
+    build:
+      targets:
+        Mellow: all
+        MellowUITests: [test]
+    test:
+      targets: [MellowUITests]

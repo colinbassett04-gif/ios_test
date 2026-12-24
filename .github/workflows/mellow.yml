@@ -1,0 +1,100 @@
+name: Build Mellow
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["Mellow/**", ".github/workflows/mellow.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mellow-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: Mellow
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the game rules
+        run: |
+          set -o pipefail
+          swiftc -O App/Engine.swift App/Store.swift Tests/main.swift -o /tmp/tests 2>&1 | tee /tmp/log.txt \
+            && /tmp/tests 2>&1 | tee -a /tmp/log.txt \
+            || { grep -E 'error|FAIL' /tmp/log.txt | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
+      - name: Create the Xcode project
+        run: |
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Build for iPhone
+        run: |
+          xcodebuild -project Mellow.xcodeproj -scheme Mellow -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > /tmp/build.txt 2>&1 \
+            || { grep 'error:' /tmp/build.txt | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
+          grep 'warning:' /tmp/build.txt | sort -u | head -20 || true
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Mellow.app Payload/
+          zip -qry Mellow.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: Mellow/Mellow.ipa
+      - name: Publish the IPA
+        if: github.ref == 'refs/heads/main'
+        run: |
+          gh release create "mellow-${{ github.run_number }}" Mellow.ipa \
+            --title "Mellow build ${{ github.run_number }}" \
+            --notes "Unsigned IPA. Download it and add it to SideStore or LiveContainer." --target "${{ github.sha }}"
+
+  # Plays the game in a simulator. Runs beside the build, so it never holds up an IPA.
+  preview:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the simulator
+        run: |
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+          ID=$(xcrun simctl list devices available | grep -E 'iPhone 1[67] Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          echo "SIM=$ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$ID"
+          xcodebuild -project Mellow.xcodeproj -scheme Mellow -configuration Debug \
+            -destination "id=$ID" -derivedDataPath build build-for-testing > /tmp/build.txt 2>&1 \
+            || { grep 'error:' /tmp/build.txt | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
+          xcrun simctl bootstatus "$ID"
+      - name: Take pictures and film a few moves
+        run: |
+          mkdir out
+          APP=io.github.colinbassett04gif.mellow
+          xcrun simctl status_bar "$SIM" override --time 9:41 --batteryLevel 100 || true
+          xcrun simctl install "$SIM" build/Build/Products/Debug-iphonesimulator/Mellow.app
+          shot() { name=$1; shift; xcrun simctl launch --terminate-running-process "$SIM" $APP "$@"; sleep 5
+                   xcrun simctl io "$SIM" screenshot "out/$name.png"; }
+          shot warmup -fresh; sleep 10
+          shot 1-new -fresh
+          shot 2-middle -board 1,3,2,0,4,5,1,0,7,6,3,2,9,8,5,1 -score 6284
+          shot 3-every-tile -board 1,2,3,4,8,7,6,5,9,10,11,12,16,15,14,13 -score 1204932
+          shot 4-over -board 1,2,1,17,2,1,2,1,1,2,1,2,2,1,2,1 -score 2310
+          xcrun simctl launch --terminate-running-process "$SIM" $APP \
+            -board 1,1,2,0,0,3,0,3,5,6,7,7,10,9,8,8 -score 18240 \
+            -play right,right,right,undo,right,down,left,up,right,down,undo,undo
+          xcrun simctl io "$SIM" recordVideo --codec h264 --force out/play.mp4 & REC=$!
+          sleep 14; kill -INT $REC; wait $REC || true
+      - name: Test swiping, undo and resuming
+        run: |
+          xcodebuild -project Mellow.xcodeproj -scheme Mellow -destination "id=$SIM" -derivedDataPath build \
+            -parallel-testing-enabled NO test-without-building > out/uitests.txt 2>&1 \
+            || { grep -E 'error:' out/uitests.txt | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
+          grep -E "Test Case.*passed" out/uitests.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview
+          path: Mellow/out
