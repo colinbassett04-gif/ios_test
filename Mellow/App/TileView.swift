@@ -76,7 +76,7 @@ final class TileView: UIView {
     /// A slight give as the tile comes to rest, flattening it against the wall it slid into.
     func squash(horizontal: Bool, amount: CGFloat) {
         face.layer.add(keyframes(horizontal ? "transform.scale.x" : "transform.scale.y",
-                                 [1, 1 - amount, 1 + amount * 0.3, 1], [0, 0.35, 0.7, 1], 0.22), forKey: "bounce")
+                                 [1, 1 - amount, 1], [0, 0.4, 1], 0.22), forKey: "bounce")
     }
 
     func vanish(delay: Double = 0) {

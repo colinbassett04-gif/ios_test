@@ -149,10 +149,13 @@ final class BoardView: UIView {
         if !calm {
             for s in move.slides where !merged.contains(s.id) {
                 let distance = max(abs(s.from % 4 - s.to % 4), abs(s.from / 4 - s.to / 4))
-                views[s.id]?.squash(horizontal: horizontal, amount: 0.02 + 0.015 * CGFloat(distance))
+                views[s.id]?.squash(horizontal: horizontal, amount: 0.006 + 0.005 * CGFloat(distance))
             }
-            let push = min(5, 1.2 + CGFloat(move.merges.count) * 1.1)
-            nudge(move.direction, [0, push, -push * 0.25, 0], 0.24)
+            // Barely there, only when something merged, and with no rebound: any more reads as a shake.
+            if !move.merges.isEmpty {
+                let push = min(1.2, 0.5 + CGFloat(move.merges.count) * 0.2)
+                nudge(move.direction, [0, push, push * 0.4, 0], 0.26)
+            }
         }
         if let tile = move.spawned { add(tile).appear() }
         if let top = move.milestone, !calm { burst(top, count: 34, reach: 2.6) }
@@ -183,7 +186,7 @@ final class BoardView: UIView {
 
     /// Nothing can move that way: the board leans over and comes back.
     func refuse(_ direction: Direction) {
-        nudge(direction, calm ? [0, 2, 0, 0] : [0, 8, -2.5, 0], 0.28)
+        nudge(direction, calm ? [0, 2, 0, 0] : [0, 4, -0.8, 0], 0.28)
     }
 
     // MARK: Effects
